@@ -1,0 +1,1576 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VocabArena — ท่องศัพท์ A1–C2 & แบทเทิลออนไลน์ 1v1</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Prompt & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Canvas Confetti for Celebrations -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Prompt', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Prompt', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#1e1b4b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Prompt', sans-serif;
+      background: radial-gradient(circle at top right, #eef2ff 0%, #f8fafc 45%, #f1f5f9 100%);
+      min-height: 100vh;
+    }
+    .font-en {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    /* 3D Tactile Game Button Effect */
+    .btn-game {
+      transition: all 0.12s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 4px 0 rgba(15, 23, 42, 0.15);
+    }
+    .btn-game:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(15, 23, 42, 0.15);
+    }
+    .btn-primary-3d {
+      background: linear-gradient(180deg, #6366f1 0%, #4f46e5 100%);
+      box-shadow: 0 5px 0 #3730a3;
+      transition: all 0.12s ease;
+    }
+    .btn-primary-3d:hover:not(:disabled) {
+      filter: brightness(1.05);
+    }
+    .btn-primary-3d:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #3730a3;
+    }
+    .btn-emerald-3d {
+      background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+      box-shadow: 0 5px 0 #065f46;
+      transition: all 0.12s ease;
+    }
+    .btn-emerald-3d:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #065f46;
+    }
+    @keyframes pulseRadar {
+      0% { transform: scale(0.95); opacity: 0.7; }
+      70% { transform: scale(1.35); opacity: 0; }
+      100% { transform: scale(1.35); opacity: 0; }
+    }
+    .radar-ring {
+      animation: pulseRadar 1.8s infinite cubic-bezier(0.24, 0, 0.38, 1);
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: shake 0.35s ease-in-out;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-700">
+
+  <!-- ==================== ONBOARDING / REGISTRATION MODAL ==================== -->
+  <div id="onboardingModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-3xl bg-white p-6 sm:p-8 shadow-2xl border border-indigo-100 transform transition-all">
+      <div class="text-center mb-6">
+        <div class="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-600 text-white text-3xl shadow-lg shadow-indigo-200 mb-3">
+          <i class="fa-solid fa-crown"></i>
+        </div>
+        <h1 class="text-2xl font-bold text-slate-900">ยินดีต้อนรับสู่ <span class="font-en text-indigo-600">VocabArena</span></h1>
+        <p class="text-sm text-slate-500 mt-1">กรอกข้อมูลผู้เล่นเพื่อเริ่มต้นไต่แรงก์ 1 – 2,000 แต้ม และบันทึกสถิติพัฒนาการรายสัปดาห์</p>
+      </div>
+
+      <form id="onboardingForm" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อจริง <span class="text-rose-500">*</span></label>
+            <input type="text" id="inputFirstName" required placeholder="เช่น กิตติพงศ์"
+              class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-100" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">นามสกุล <span class="text-rose-500">*</span></label>
+            <input type="text" id="inputLastName" required placeholder="เช่น รักเรียน"
+              class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-100" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อเล่น (แสดงในสนามแบทเทิล & ตารางอันดับ) <span class="text-rose-500">*</span></label>
+          <input type="text" id="inputNickname" required maxlength="18" placeholder="เช่น นนท์ / SkyWalker"
+            class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-100" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">เลือกอวาตาร์ประจำตัว</label>
+          <div id="avatarSelector" class="grid grid-cols-6 gap-2">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary-3d w-full rounded-2xl py-3.5 text-white font-semibold text-base mt-2 flex items-center justify-center gap-2">
+          <span>เข้าสู่สนามประลองคำศัพท์</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toastContainer" class="fixed top-20 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ==================== TOP NAVIGATION BAR ==================== -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchTab('dashboard')">
+        <div class="h-10 w-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-md shadow-indigo-200">
+          <i class="fa-solid fa-bolt text-lg"></i>
+        </div>
+        <div>
+          <span class="font-en font-extrabold text-lg tracking-tight text-slate-900">Vocab<span class="text-indigo-600">Arena</span></span>
+          <span class="hidden sm:inline-block ml-1.5 text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 border border-indigo-100">A1–C2 + Idioms</span>
+        </div>
+      </div>
+
+      <!-- Right Status Pills -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Live Online Players Indicator -->
+        <div class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-medium">
+          <span class="h-2 w-2 rounded-full bg-emerald-500 animate-ping"></span>
+          <span id="onlineCountText">ออนไลน์ 1,428 คน</span>
+        </div>
+
+        <!-- Points & Mini Rank Pill -->
+        <div onclick="switchTab('dashboard')" class="cursor-pointer flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 hover:bg-amber-100 transition">
+          <i class="fa-solid fa-trophy text-amber-500 text-sm"></i>
+          <span id="navPoints" class="font-en font-bold text-sm text-amber-900">1</span>
+          <span class="text-xs text-amber-700 hidden sm:inline">แต้ม</span>
+        </div>
+
+        <!-- Sound Toggle -->
+        <button id="soundToggleBtn" onclick="toggleSound()" title="เปิด/ปิดเสียงเอฟเฟกต์"
+          class="h-9 w-9 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 flex items-center justify-center transition">
+          <i id="soundIcon" class="fa-solid fa-volume-high text-sm"></i>
+        </button>
+
+        <!-- Profile Button -->
+        <button onclick="openEditProfile()" class="flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full border border-slate-200 bg-white hover:bg-slate-50 transition">
+          <span id="navAvatar" class="text-lg">🦊</span>
+          <span id="navNickname" class="text-xs sm:text-sm font-semibold text-slate-700 max-w-[90px] truncate">ผู้เล่น</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN NAVIGATION TABS ==================== -->
+  <nav class="max-w-6xl mx-auto px-4 pt-4">
+    <div class="grid grid-cols-4 gap-1.5 sm:gap-2 p-1.5 rounded-2xl bg-slate-200/70 backdrop-blur">
+      <button onclick="switchTab('dashboard')" data-tab="dashboard"
+        class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold transition">
+        <i class="fa-solid fa-house"></i>
+        <span>หน้าหลัก & แรงก์</span>
+      </button>
+      <button onclick="switchTab('practice')" data-tab="practice"
+        class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold transition">
+        <i class="fa-solid fa-book-open"></i>
+        <span>ฝึกท่องศัพท์</span>
+      </button>
+      <button onclick="switchTab('battle')" data-tab="battle"
+        class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold transition">
+        <i class="fa-solid fa-swords"></i>
+        <span>แบทเทิล 1v1</span>
+      </button>
+      <button onclick="switchTab('leaderboard')" data-tab="leaderboard"
+        class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold transition">
+        <i class="fa-solid fa-chart-line"></i>
+        <span>อันดับพัฒนาการ</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
+  <main class="max-w-6xl mx-auto px-4 py-6 pb-20">
+
+    <!-- ==================== TAB 1: DASHBOARD & RANK SYSTEM ==================== -->
+    <section id="tab-dashboard" class="tab-panel space-y-6">
+      <!-- Hero Profile & Rank Card -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Main Rank Card -->
+        <div class="lg:col-span-2 rounded-3xl bg-white p-6 sm:p-8 shadow-sm border border-slate-200/80 relative overflow-hidden">
+          <div id="rankBannerBg" class="absolute top-0 right-0 w-64 h-64 bg-gradient-to-bl from-indigo-100/70 to-transparent rounded-bl-full pointer-events-none"></div>
+
+          <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 relative z-10">
+            <div class="flex items-center gap-4">
+              <div id="dashAvatar" class="h-16 w-16 sm:h-20 sm:w-20 rounded-2xl bg-indigo-50 border-2 border-indigo-200 flex items-center justify-center text-4xl sm:text-5xl shadow-inner">
+                🦊
+              </div>
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h2 id="dashNickname" class="text-xl sm:text-2xl font-bold text-slate-900">ชื่อเล่น</h2>
+                  <span id="dashTierBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-100 text-amber-800 border border-amber-300">
+                    BRONZE TIER
+                  </span>
+                </div>
+                <p id="dashFullName" class="text-xs sm:text-sm text-slate-500 mt-0.5">ชื่อจริง นามสกุล</p>
+                <div class="mt-2 flex items-center gap-2">
+                  <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">
+                    แรงก์ระดับ <span id="dashRankLevel" class="text-indigo-600 font-bold">1</span> / 20
+                  </span>
+                  <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700">
+                    พัฒนาการสัปดาห์นี้: <span id="dashWeeklyGain" class="font-en font-bold">+0</span> แต้ม
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="text-left sm:text-right bg-slate-50 sm:bg-transparent p-3 sm:p-0 rounded-2xl w-full sm:w-auto">
+              <div class="text-xs font-medium text-slate-500">ยศปัจจุบัน</div>
+              <div id="dashRankTitleEn" class="font-en text-lg sm:text-xl font-extrabold text-indigo-600">Novice Seedling</div>
+              <div id="dashRankTitleTh" class="text-xs font-medium text-slate-600">ต้นกล้าฝึกหัด</div>
+            </div>
+          </div>
+
+          <!-- Progress Bar to Next 100-Point Rank -->
+          <div class="mt-7 relative z-10">
+            <div class="flex justify-between items-end text-xs sm:text-sm mb-2">
+              <span class="font-semibold text-slate-700">
+                คะแนนสะสม: <span id="dashCurrentPoints" class="font-en font-extrabold text-indigo-600 text-base">1</span> / 2,000 แต้ม
+              </span>
+              <span id="dashNextRankText" class="text-slate-500 font-medium">อีก 100 แต้ม ขึ้นระดับถัดไป</span>
+            </div>
+            <div class="h-4 w-full rounded-full bg-slate-100 p-1 border border-slate-200 overflow-hidden">
+              <div id="dashProgressBar" class="h-full rounded-full bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 transition-all duration-500" style="width: 1%;"></div>
+            </div>
+            <div class="flex justify-between text-[11px] text-slate-400 mt-1.5 font-en">
+              <span id="dashTierMin">1 pts</span>
+              <span id="dashTierMax">100 pts</span>
+            </div>
+          </div>
+
+          <!-- Quick Action Buttons -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-6 relative z-10">
+            <button onclick="switchTab('battle')" class="btn-primary-3d rounded-2xl py-3.5 px-5 text-white font-semibold flex items-center justify-center gap-2.5">
+              <i class="fa-solid fa-swords text-lg"></i>
+              <div class="text-left">
+                <div class="text-sm font-bold leading-tight">แบทเทิลออนไลน์ 1v1</div>
+                <div class="text-[11px] text-indigo-100 font-normal">ชนะรับ +5 ถึง +8 แต้มแรงก์ทันที</div>
+              </div>
+            </button>
+            <button onclick="switchTab('practice')" class="btn-emerald-3d rounded-2xl py-3.5 px-5 text-white font-semibold flex items-center justify-center gap-2.5">
+              <i class="fa-solid fa-graduation-cap text-lg"></i>
+              <div class="text-left">
+                <div class="text-sm font-bold leading-tight">ฝึกท่องศัพท์ A1–C2 & สำนวน</div>
+                <div class="text-[11px] text-emerald-100 font-normal">3 ตัวเลือกภาษาไทย + เสียงอ่าน</div>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Stats Summary Card -->
+        <div class="rounded-3xl bg-white p-6 shadow-sm border border-slate-200/80 flex flex-col justify-between">
+          <div>
+            <h3 class="font-bold text-slate-900 flex items-center gap-2 mb-4">
+              <i class="fa-solid fa-chart-pie text-indigo-500"></i>
+              <span>สถิติการเรียนรู้ของคุณ</span>
+            </h3>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-100">
+                <div class="text-xs text-slate-500">คำศัพท์ที่จำได้แม่น</div>
+                <div id="statMastered" class="font-en text-2xl font-extrabold text-indigo-600 mt-0.5">0</div>
+                <div class="text-[11px] text-indigo-500 mt-0.5">เป้าหมาย 2,200 รายการ</div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-100">
+                <div class="text-xs text-slate-500">ชนะแบทเทิล</div>
+                <div id="statWins" class="font-en text-2xl font-extrabold text-emerald-600 mt-0.5">0</div>
+                <div id="statWinRate" class="text-[11px] text-emerald-600 mt-0.5">Win Rate 0%</div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-100">
+                <div class="text-xs text-slate-500">ชนะต่อเนื่องสูงสุด</div>
+                <div id="statStreak" class="font-en text-2xl font-extrabold text-amber-600 mt-0.5">0</div>
+                <div class="text-[11px] text-amber-600 mt-0.5">Win Streak</div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-rose-50/70 border border-rose-100">
+                <div class="text-xs text-slate-500">คำที่ต้องทบทวน</div>
+                <div id="statWeak" class="font-en text-2xl font-extrabold text-rose-600 mt-0.5">0</div>
+                <div class="text-[11px] text-rose-500 mt-0.5">เคยตอบผิด</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+            <span>คลังระบบ: 2,000 คำ + 200 สำนวน</span>
+            <button onclick="resetDemoData()" class="text-rose-500 hover:underline font-medium">รีเซ็ตข้อมูลทดลอง</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 20-Rank Roadmap Showcase -->
+      <div class="rounded-3xl bg-white p-6 shadow-sm border border-slate-200/80">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-layer-group text-indigo-600"></i>
+              <span>ทำเนียบ 20 ระดับแรงก์ (ทุกๆ 100 แต้ม เลื่อน 1 ยศ)</span>
+            </h3>
+            <p class="text-xs text-slate-500">ไต่ระดับตั้งแต่ 1 แต้ม จนถึงจุดสูงสุด 2,000 แต้ม (Mythic Linguist)</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5 text-[11px] font-semibold">
+            <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">1–400: Bronze</span>
+            <span class="px-2.5 py-1 rounded-full bg-slate-200 text-slate-700">401–800: Silver</span>
+            <span class="px-2.5 py-1 rounded-full bg-yellow-100 text-yellow-800">801–1200: Gold</span>
+            <span class="px-2.5 py-1 rounded-full bg-cyan-100 text-cyan-800">1201–1600: Platinum</span>
+            <span class="px-2.5 py-1 rounded-full bg-purple-100 text-purple-800">1601–2000: Grandmaster</span>
+          </div>
+        </div>
+
+        <div id="rankRoadmapGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 max-h-[380px] overflow-y-auto pr-1">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: SOLO VOCABULARY PRACTICE ==================== -->
+    <section id="tab-practice" class="tab-panel hidden space-y-5">
+      <!-- Filter & Category Bar -->
+      <div class="rounded-3xl bg-white p-4 sm:p-5 shadow-sm border border-slate-200/80 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">โหมดฝึกท่องศัพท์ (3 ตัวเลือกภาษาไทย)</h2>
+          <p class="text-xs text-slate-500">เลือกหมวดระดับ CEFR หรือสำนวน กดฟังเสียงเจ้าของภาษาและสะสมความแม่นยำ</p>
+        </div>
+
+        <div class="flex flex-wrap gap-1.5" id="practiceFilters">
+          <button onclick="setPracticeFilter('ALL')" data-filter="ALL" class="filter-chip px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white">ทั้งหมด (A1–C2 + สำนวน)</button>
+          <button onclick="setPracticeFilter('A1-A2')" data-filter="A1-A2" class="filter-chip px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">พื้นฐาน (A1–A2)</button>
+          <button onclick="setPracticeFilter('B1-B2')" data-filter="B1-B2" class="filter-chip px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">ระดับกลาง (B1–B2)</button>
+          <button onclick="setPracticeFilter('C1-C2')" data-filter="C1-C2" class="filter-chip px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">ระดับสูง (C1–C2)</button>
+          <button onclick="setPracticeFilter('IDIOM')" data-filter="IDIOM" class="filter-chip px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">สำนวน (Idioms)</button>
+          <button onclick="setPracticeFilter('WEAK')" data-filter="WEAK" class="filter-chip px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-600 hover:bg-rose-100">คำที่เคยผิด (<span id="weakFilterCount">0</span>)</button>
+        </div>
+      </div>
+
+      <!-- Flashcard Quiz Area -->
+      <div class="max-w-2xl mx-auto">
+        <div id="practiceCard" class="rounded-3xl bg-white p-6 sm:p-8 shadow-md border border-slate-200/90">
+          <!-- Top Meta -->
+          <div class="flex items-center justify-between mb-6">
+            <div class="flex items-center gap-2">
+              <span id="pracLevelBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700">B2</span>
+              <span id="pracTypeBadge" class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600">Vocabulary</span>
+            </div>
+            <div class="text-xs font-semibold text-slate-500">
+              ตอบถูกต่อเนื่อง: <span id="pracStreak" class="font-en text-amber-600 font-bold">0</span> 🔥
+            </div>
+          </div>
+
+          <!-- English Word Display -->
+          <div class="text-center py-4 sm:py-6">
+            <div class="inline-flex items-center justify-center gap-3">
+              <h3 id="pracWordEn" class="font-en text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Serendipity</h3>
+              <button onclick="speakCurrentWord('practice')" title="ฟังเสียงอ่านภาษาอังกฤษ"
+                class="h-11 w-11 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-600 flex items-center justify-center transition active:scale-95">
+                <i class="fa-solid fa-volume-high text-lg"></i>
+              </button>
+            </div>
+            <p id="pracPhonetic" class="font-en text-sm text-slate-400 mt-1.5">/ˌser.ənˈdɪp.ə.ti/ • n.</p>
+          </div>
+
+          <!-- 3 Thai Choices -->
+          <div id="pracChoices" class="space-y-3 mt-4">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Explanation & Next Button (Shown after answering) -->
+          <div id="pracFeedback" class="hidden mt-6 pt-5 border-t border-slate-100">
+            <div id="pracFeedbackBanner" class="p-4 rounded-2xl mb-4">
+              <div id="pracFeedbackTitle" class="font-bold text-sm"></div>
+              <p id="pracExampleSentence" class="text-xs sm:text-sm mt-1.5 font-en text-slate-700"></p>
+              <p id="pracExampleTh" class="text-xs text-slate-500 mt-0.5"></p>
+            </div>
+            <button onclick="nextPracticeQuestion()" class="btn-primary-3d w-full rounded-2xl py-3.5 text-white font-semibold flex items-center justify-center gap-2">
+              <span>คำศัพท์ข้อถัดไป</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: ONLINE 1v1 BATTLE ==================== -->
+    <section id="tab-battle" class="tab-panel hidden">
+      <!-- STATE 1: BATTLE LOBBY -->
+      <div id="battleLobby" class="max-w-3xl mx-auto rounded-3xl bg-white p-6 sm:p-10 shadow-sm border border-slate-200/80 text-center">
+        <div class="inline-flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-rose-500 to-indigo-600 text-white text-4xl shadow-xl shadow-indigo-200 mb-4">
+          <i class="fa-solid fa-swords"></i>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">สนามประลองคำศัพท์ 1v1 ออนไลน์</h2>
+        <p class="text-sm text-slate-500 max-w-lg mx-auto mt-2">
+          ระบบจะจับคู่คุณกับผู้เล่นออนไลน์ที่มีคะแนนแรงก์ใกล้เคียงกัน แข่งตอบคำศัพท์และสำนวน 7 ข้อ ข้อละ 10 วินาที ใครตอบถูกและไวกว่าคว้าชัยชนะ!
+        </p>
+
+        <!-- Match Rules Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 my-7 text-left">
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/70">
+            <div class="text-indigo-600 font-bold text-sm mb-1"><i class="fa-solid fa-trophy mr-1.5"></i>ชนะรับ +5 ถึง +8 แต้ม</div>
+            <p class="text-xs text-slate-500">ชนะคู่แข่งที่แรงก์สูงกว่าจะได้แต้มโบนัสสูงสุด 8 แต้ม</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/70">
+            <div class="text-amber-600 font-bold text-sm mb-1"><i class="fa-solid fa-bolt mr-1.5"></i>Speed & Combo</div>
+            <p class="text-xs text-slate-500">ตอบถูกภายใน 3 วินาทีแรก รับคะแนนโบนัสความเร็วสูงสุด</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/70">
+            <div class="text-emerald-600 font-bold text-sm mb-1"><i class="fa-solid fa-layer-group mr-1.5"></i>คลังศัพท์ตามแรงก์</div>
+            <p class="text-xs text-slate-500">สุ่มคำศัพท์ A1–C2 และสำนวนที่เหมาะสมกับระดับของคุณ</p>
+          </div>
+        </div>
+
+        <!-- VS Preview -->
+        <div class="flex items-center justify-center gap-6 sm:gap-10 mb-8 p-4 rounded-2xl bg-indigo-50/60 border border-indigo-100 max-w-md mx-auto">
+          <div class="text-center">
+            <div id="lobbyPlayerAvatar" class="text-4xl mb-1">🦊</div>
+            <div id="lobbyPlayerName" class="font-bold text-sm text-slate-900">คุณ</div>
+            <div id="lobbyPlayerRank" class="text-[11px] font-semibold text-indigo-600">1 แต้ม</div>
+          </div>
+          <div class="font-en font-black text-2xl text-rose-500 italic">VS</div>
+          <div class="text-center">
+            <div class="h-10 w-10 mx-auto rounded-full bg-slate-200 flex items-center justify-center text-slate-500 text-lg mb-1">
+              <i class="fa-solid fa-question"></i>
+            </div>
+            <div class="font-bold text-sm text-slate-500">คู่แข่งออนไลน์</div>
+            <div class="text-[11px] text-slate-400">±150 แต้ม</div>
+          </div>
+        </div>
+
+        <button onclick="startMatchmaking()" class="btn-primary-3d px-8 py-4 rounded-2xl text-white font-bold text-base sm:text-lg inline-flex items-center gap-3">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <span>ค้นหาคู่ต่อสู้ออนไลน์ทันที</span>
+        </button>
+      </div>
+
+      <!-- STATE 2: MATCHMAKING SEARCHING -->
+      <div id="battleSearching" class="hidden max-w-xl mx-auto rounded-3xl bg-white p-8 sm:p-12 shadow-sm border border-slate-200/80 text-center">
+        <div class="relative inline-flex items-center justify-center h-24 w-24 mb-6">
+          <span class="radar-ring absolute inset-0 rounded-full bg-indigo-400"></span>
+          <div class="relative h-20 w-20 rounded-full bg-indigo-600 text-white flex items-center justify-center text-3xl shadow-lg">
+            <i class="fa-solid fa-satellite-dish"></i>
+          </div>
+        </div>
+        <h3 class="text-xl font-bold text-slate-900">กำลังจับคู่ผู้เล่นออนไลน์...</h3>
+        <p id="matchmakingStatusText" class="text-sm text-slate-500 mt-1">กำลังค้นหาผู้เล่นที่มีคะแนนใกล้เคียงกับคุณ</p>
+        <button onclick="cancelMatchmaking()" class="mt-6 px-5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">
+          ยกเลิกการค้นหา
+        </button>
+      </div>
+
+      <!-- STATE 3: LIVE ARENA -->
+      <div id="battleArena" class="hidden max-w-3xl mx-auto space-y-4">
+        <!-- Scoreboard Header -->
+        <div class="rounded-3xl bg-slate-900 text-white p-4 sm:p-5 shadow-lg">
+          <div class="flex items-center justify-between gap-2">
+            <!-- Player 1 (User) -->
+            <div class="flex items-center gap-2.5 flex-1">
+              <div id="arenaP1Avatar" class="text-3xl sm:text-4xl bg-white/10 p-2 rounded-2xl">🦊</div>
+              <div>
+                <div id="arenaP1Name" class="font-bold text-xs sm:text-sm truncate max-w-[100px] sm:max-w-[150px]">คุณ</div>
+                <div id="arenaP1Rank" class="text-[10px] text-indigo-300">Novice Seedling</div>
+                <div id="arenaP1Score" class="font-en text-xl sm:text-2xl font-extrabold text-emerald-400">0</div>
+              </div>
+            </div>
+
+            <!-- Round & Timer Center -->
+            <div class="text-center px-3">
+              <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
+                ข้อที่ <span id="arenaRoundNum" class="text-white font-bold">1</span> / 7
+              </div>
+              <div id="arenaTimer" class="font-en text-2xl sm:text-3xl font-black text-amber-400 my-0.5">10</div>
+              <div class="w-20 sm:w-28 h-1.5 bg-slate-700 rounded-full overflow-hidden mx-auto">
+                <div id="arenaTimerBar" class="h-full bg-amber-400 transition-all duration-100" style="width: 100%;"></div>
+              </div>
+            </div>
+
+            <!-- Player 2 (Opponent) -->
+            <div class="flex items-center justify-end gap-2.5 flex-1 text-right">
+              <div>
+                <div class="flex items-center justify-end gap-1.5">
+                  <span id="opponentStatusDot" class="h-2 w-2 rounded-full bg-amber-400 animate-pulse" title="กำลังคิด..."></span>
+                  <div id="arenaP2Name" class="font-bold text-xs sm:text-sm truncate max-w-[100px] sm:max-w-[150px]">คู่แข่ง</div>
+                </div>
+                <div id="arenaP2Rank" class="text-[10px] text-rose-300">Word Explorer</div>
+                <div id="arenaP2Score" class="font-en text-xl sm:text-2xl font-extrabold text-rose-400">0</div>
+              </div>
+              <div id="arenaP2Avatar" class="text-3xl sm:text-4xl bg-white/10 p-2 rounded-2xl">🐯</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Question Box -->
+        <div class="rounded-3xl bg-white p-6 sm:p-8 shadow-md border border-slate-200/90">
+          <div class="flex justify-between items-center mb-3">
+            <span id="arenaWordLevel" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700">B1</span>
+            <span id="opponentActionBadge" class="text-xs font-medium text-slate-400">คู่แข่งกำลังเลือกคำตอบ...</span>
+          </div>
+
+          <div class="text-center py-4">
+            <div class="inline-flex items-center gap-3">
+              <h3 id="arenaWordEn" class="font-en text-3xl sm:text-4xl font-extrabold text-slate-900">Resilient</h3>
+              <button onclick="speakCurrentWord('battle')" class="h-10 w-10 rounded-full bg-slate-100 hover:bg-indigo-100 text-indigo-600 flex items-center justify-center transition">
+                <i class="fa-solid fa-volume-high"></i>
+              </button>
+            </div>
+            <p id="arenaWordPhonetic" class="font-en text-xs text-slate-400 mt-1">/rɪˈzɪl.jənt/</p>
+          </div>
+
+          <div id="arenaChoices" class="space-y-3 mt-4">
+            <!-- 3 Choices injected here -->
+          </div>
+        </div>
+      </div>
+
+      <!-- STATE 4: BATTLE RESULT -->
+      <div id="battleResult" class="hidden max-w-xl mx-auto rounded-3xl bg-white p-6 sm:p-8 shadow-lg border border-slate-200 text-center">
+        <div id="resultIcon" class="text-6xl mb-3">🏆</div>
+        <h2 id="resultTitle" class="text-2xl sm:text-3xl font-extrabold text-slate-900">คุณชนะการประลอง!</h2>
+        <p id="resultSubtitle" class="text-sm text-slate-500 mt-1">ยอดเยี่ยมมาก ความแม่นยำและความเร็วเหนือกว่าคู่แข่ง</p>
+
+        <!-- Final Score Comparison -->
+        <div class="grid grid-cols-3 items-center gap-2 my-6 p-4 rounded-2xl bg-slate-50 border border-slate-200">
+          <div>
+            <div id="resP1Avatar" class="text-3xl">🦊</div>
+            <div id="resP1Name" class="font-bold text-xs mt-1 truncate">คุณ</div>
+            <div id="resP1Score" class="font-en text-2xl font-black text-indigo-600">680</div>
+          </div>
+          <div class="text-xs font-bold text-slate-400">คะแนนแมตช์</div>
+          <div>
+            <div id="resP2Avatar" class="text-3xl">🐯</div>
+            <div id="resP2Name" class="font-bold text-xs mt-1 truncate">คู่แข่ง</div>
+            <div id="resP2Score" class="font-en text-2xl font-black text-slate-600">520</div>
+          </div>
+        </div>
+
+        <!-- Rank Points Change Box -->
+        <div id="rankDeltaBox" class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 mb-6">
+          <div class="text-xs font-semibold text-emerald-700">การเปลี่ยนแปลงคะแนนแรงก์</div>
+          <div id="rankDeltaText" class="font-en text-3xl font-black text-emerald-600 my-1">+7 แต้ม</div>
+          <div id="rankNewStatusText" class="text-xs font-medium text-slate-700">คะแนนรวมปัจจุบัน: 8 แต้ม (Novice Seedling)</div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button onclick="startMatchmaking()" class="btn-primary-3d rounded-2xl py-3.5 text-white font-semibold flex items-center justify-center gap-2">
+            <i class="fa-solid fa-rotate-right"></i>
+            <span>แบทเทิลรอบถัดไป</span>
+          </button>
+          <button onclick="switchTab('leaderboard')" class="btn-game rounded-2xl py-3.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold flex items-center justify-center gap-2">
+            <i class="fa-solid fa-chart-line text-indigo-600"></i>
+            <span>ดูอันดับพัฒนาการ</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: WEEKLY DEVELOPMENT LEADERBOARD ==================== -->
+    <section id="tab-leaderboard" class="tab-panel hidden space-y-6">
+      <div class="rounded-3xl bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 p-6 sm:p-8 text-white shadow-lg">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-xs font-semibold mb-2">
+              <i class="fa-solid fa-fire text-amber-300 mr-1"></i> Weekly Most Improved Zone
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold">โซนอันดับพัฒนาการประจำสัปดาห์</h2>
+            <p class="text-xs sm:text-sm text-indigo-100 mt-1">
+              จัดอันดับจาก "แต้มที่พัฒนาเพิ่มขึ้นสุทธิในสัปดาห์นี้" ไม่ว่าคุณจะเริ่มต้นที่แรงก์ไหน ก็ติดท็อปชาร์ตได้!
+            </p>
+          </div>
+          <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-4 text-center sm:text-right shrink-0">
+            <div class="text-xs text-indigo-100">พัฒนาการของคุณสัปดาห์นี้</div>
+            <div id="lbMyWeeklyGain" class="font-en text-3xl font-black text-amber-300">+0 แต้ม</div>
+            <div id="lbMyRankPos" class="text-xs text-white mt-0.5">อันดับที่ #-- ของสัปดาห์</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Leaderboard Table -->
+      <div class="rounded-3xl bg-white shadow-sm border border-slate-200/80 overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between">
+          <h3 class="font-bold text-slate-900 text-sm sm:text-base">ทำเนียบผู้พัฒนาสูงสุดประจำสัปดาห์ (Top 12)</h3>
+          <span class="text-xs text-slate-400">รีเซ็ตทุกวันจันทร์ 00:00 น.</span>
+        </div>
+
+        <div class="divide-y divide-slate-100" id="leaderboardList">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+  <script>
+    // -------------------------------------------------------------------------
+    // 1. 20 RANK TIERS CONFIGURATION (1 - 2000 Points, 100 Points per Rank)
+    // -------------------------------------------------------------------------
+    const RANKS = [
+      { level: 1,  min: 1,    max: 100,  en: "Novice Seedling",      th: "ต้นกล้าฝึกหัด",           tier: "Bronze",      color: "amber" },
+      { level: 2,  min: 101,  max: 200,  en: "Word Explorer",        th: "นักสำรวจคำศัพท์",         tier: "Bronze",      color: "amber" },
+      { level: 3,  min: 201,  max: 300,  en: "Letter Scout",         th: "หน่วยลาดตระเวนตัวอักษร",  tier: "Bronze",      color: "amber" },
+      { level: 4,  min: 301,  max: 400,  en: "Phrase Apprentice",    th: "ศิษย์เอกวลี",             tier: "Bronze",      color: "amber" },
+      { level: 5,  min: 401,  max: 500,  en: "Syntax Squire",        th: "อัศวินฝึกหัดไวยากรณ์",    tier: "Silver",      color: "slate" },
+      { level: 6,  min: 501,  max: 600,  en: "Vocab Knight",         th: "อัศวินคลังศัพท์",         tier: "Silver",      color: "slate" },
+      { level: 7,  min: 601,  max: 700,  en: "Idiom Hunter",         th: "นักล่าสำนวน",             tier: "Silver",      color: "slate" },
+      { level: 8,  min: 701,  max: 800,  en: "Fluent Ranger",        th: "ผู้พิทักษ์ความคล่องแคล่ว", tier: "Silver",      color: "slate" },
+      { level: 9,  min: 801,  max: 900,  en: "Lexicon Warrior",      th: "นักรบปทานุกรม",           tier: "Gold",        color: "yellow" },
+      { level: 10, min: 901,  max: 1000, en: "Context Tactician",    th: "นักวางกลยุทธ์บริบท",      tier: "Gold",        color: "yellow" },
+      { level: 11, min: 1001, max: 1100, en: "Articulation Guard",   th: "องครักษ์การสื่อสาร",      tier: "Gold",        color: "yellow" },
+      { level: 12, min: 1101, max: 1200, en: "Eloquent Paladin",     th: "พาลาดินผู้สละสลวย",       tier: "Gold",        color: "yellow" },
+      { level: 13, min: 1201, max: 1300, en: "Semantics Mage",       th: "จอมเวทแห่งความหมาย",      tier: "Platinum",    color: "cyan" },
+      { level: 14, min: 1301, max: 1400, en: "Rhetoric Sage",        th: "ปราชญ์แห่งวาทศิลป์",       tier: "Platinum",    color: "cyan" },
+      { level: 15, min: 1401, max: 1500, en: "Polyglot Commander",   th: "ผู้บัญชาการหลายภาษา",     tier: "Platinum",    color: "cyan" },
+      { level: 16, min: 1501, max: 1600, en: "C1 Vanguard",          th: "แนวหน้าระดับ C1",         tier: "Platinum",    color: "cyan" },
+      { level: 17, min: 1601, max: 1700, en: "Master Lexicographer", th: "ปรมาจารย์พจนานุกรม",      tier: "Grandmaster", color: "purple" },
+      { level: 18, min: 1701, max: 1800, en: "Grand Orator",         th: "มหาปราชญ์นักปาฐกถา",      tier: "Grandmaster", color: "purple" },
+      { level: 19, min: 1801, max: 1900, en: "Sovereign of Tongues", th: "ราชันแห่งภาษา",           tier: "Grandmaster", color: "purple" },
+      { level: 20, min: 1901, max: 2000, en: "Mythic Linguist",      th: "ตำนานนักภาษาศาสตร์",      tier: "Grandmaster", color: "purple" }
+    ];
+
+    function getRankDetails(points) {
+      const clamped = Math.max(1, Math.min(2000, points));
+      const idx = Math.floor((clamped - 1) / 100);
+      return RANKS[idx];
+    }
+
+    // -------------------------------------------------------------------------
+    // 2. CURATED VOCABULARY & IDIOMS BANK (A1 - C2 + IDIOMS)
+    // -------------------------------------------------------------------------
+    const VOCAB_BANK = [
+      // A1 - A2
+      { id: 1, term: "Accomplish", phonetic: "/əˈkʌm.plɪʃ/", pos: "v.", level: "A2", type: "word", th: "ทำสำเร็จ บรรลุเป้าหมาย", exEn: "She worked hard to accomplish her goals.", exTh: "เธอทำงานหนักเพื่อบรรลุเป้าหมายของเธอ" },
+      { id: 2, term: "Reliable", phonetic: "/rɪˈlaɪ.ə.bəl/", pos: "adj.", level: "A2", type: "word", th: "ที่เชื่อถือได้ ไว้วางใจได้", exEn: "He is a very reliable friend.", exTh: "เขาเป็นเพื่อนที่ไว้ใจได้มาก" },
+      { id: 3, term: "Opportunity", phonetic: "/ˌɒp.əˈtʃuː.nə.ti/", pos: "n.", level: "A2", type: "word", th: "โอกาส จังหวะที่ดี", exEn: "This job is a great opportunity for you.", exTh: "งานนี้เป็นโอกาสที่ดีมากสำหรับคุณ" },
+      { id: 4, term: "Generous", phonetic: "/ˈdʒen.ər.əs/", pos: "adj.", level: "A2", type: "word", th: "ใจกว้าง เอื้อเฟื้อเผื่อแผ่", exEn: "It was generous of you to share your food.", exTh: "คุณใจกว้างมากที่แบ่งอาหารให้" },
+      { id: 5, term: "Hesitate", phonetic: "/ˈhez.ɪ.teɪt/", pos: "v.", level: "A2", type: "word", th: "ลังเล ชะงัก", exEn: "Don't hesitate to ask if you need help.", exTh: "อย่าลังเลที่จะถามหากคุณต้องการความช่วยเหลือ" },
+      { id: 6, term: "Essential", phonetic: "/ɪˈsen.ʃəl/", pos: "adj.", level: "A2", type: "word", th: "จำเป็นอย่างยิ่ง สำคัญมาก", exEn: "Water is essential for all living things.", exTh: "น้ำเป็นสิ่งจำเป็นอย่างยิ่งสำหรับสิ่งมีชีวิต" },
+      { id: 7, term: "Purchase", phonetic: "/ˈpɜː.tʃəs/", pos: "v.", level: "A2", type: "word", th: "ซื้อ จัดซื้อ", exEn: "You can purchase tickets online.", exTh: "คุณสามารถซื้อตั๋วออนไลน์ได้" },
+      { id: 8, term: "Schedule", phonetic: "/ˈʃed.juːl/", pos: "n.", level: "A1", type: "word", th: "ตารางเวลา กำหนดการ", exEn: "Everything is going according to schedule.", exTh: "ทุกอย่างดำเนินไปตามกำหนดการ" },
+      { id: 9, term: "Exhausted", phonetic: "/ɪɡˈzɔː.stɪd/", pos: "adj.", level: "A2", type: "word", th: "เหนื่อยล้า หมดแรง", exEn: "I felt exhausted after running a marathon.", exTh: "ฉันรู้สึกหมดแรงหลังจากวิ่งมาราธอน" },
+      { id: 10, term: "Improve", phonetic: "/ɪmˈpruːv/", pos: "v.", level: "A1", type: "word", th: "พัฒนา ปรับปรุงให้ดีขึ้น", exEn: "Reading daily will improve your vocabulary.", exTh: "การอ่านทุกวันจะช่วยพัฒนาคลังคำศัพท์ของคุณ" },
+
+      // B1 - B2
+      { id: 11, term: "Resilient", phonetic: "/rɪˈzɪl.jənt/", pos: "adj.", level: "B2", type: "word", th: "ยืดหยุ่น ฟื้นตัวได้เร็ว", exEn: "Children are often very resilient to change.", exTh: "เด็กๆ มักปรับตัวและฟื้นตัวจากการเปลี่ยนแปลงได้เร็ว" },
+      { id: 12, term: "Inevitable", phonetic: "/ɪˈnev.ɪ.tə.bəl/", pos: "adj.", level: "B2", type: "word", th: "ที่หลีกเลี่ยงไม่ได้", exEn: "Change is an inevitable part of life.", exTh: "การเปลี่ยนแปลงเป็นส่วนหนึ่งของชีวิตที่หลีกเลี่ยงไม่ได้" },
+      { id: 13, term: "Ambiguous", phonetic: "/æmˈbɪɡ.ju.əs/", pos: "adj.", level: "B2", type: "word", th: "กำกวม ไม่ชัดเจน", exEn: "His answer was deliberately ambiguous.", exTh: "คำตอบของเขาจงใจให้ดูคลุมเครือ" },
+      { id: 14, term: "Comprehensive", phonetic: "/ˌkɒm.prɪˈhen.sɪv/", pos: "adj.", level: "B2", type: "word", th: "ครอบคลุม รอบด้าน", exEn: "We offer a comprehensive guide to grammar.", exTh: "เรามีคู่มือไวยากรณ์ที่ครอบคลุมทุกเนื้อหา" },
+      { id: 15, term: "Deteriorate", phonetic: "/dɪˈtɪə.ri.ə.reɪt/", pos: "v.", level: "B2", type: "word", th: "เสื่อมลง แย่ลง", exEn: "Weather conditions began to deteriorate rapidly.", exTh: "สภาพอากาศเริ่มแย่ลงอย่างรวดเร็ว" },
+      { id: 16, term: "Fluctuate", phonetic: "/ˈflʌk.tʃu.eɪt/", pos: "v.", level: "B2", type: "word", th: "ผันผวน ขึ้นๆ ลงๆ", exEn: "Vegetable prices fluctuate according to the season.", exTh: "ราคาผักผันผวนไปตามฤดูกาล" },
+      { id: 17, term: "Substantial", phonetic: "/səbˈstæn.ʃəl/", pos: "adj.", level: "B2", type: "word", th: "มากมาย มีนัยสำคัญ", exEn: "She made a substantial contribution to the project.", exTh: "เธอมีส่วนร่วมอย่างมากในโครงการนี้" },
+      { id: 18, term: "Reluctant", phonetic: "/rɪˈlʌk.tənt/", pos: "adj.", level: "B1", type: "word", th: "ไม่เต็มใจ ลังเลใจ", exEn: "He was reluctant to admit his mistake.", exTh: "เขาไม่เต็มใจที่จะยอมรับความผิดพลาดของตน" },
+      { id: 19, term: "Breakthrough", phonetic: "/ˈbreɪk.θruː/", pos: "n.", level: "B2", type: "word", th: "การค้นพบครั้งสำคัญ ความก้าวหน้า", exEn: "Scientists announced a major medical breakthrough.", exTh: "นักวิทยาศาสตร์ประกาศการค้นพบครั้งสำคัญทางการแพทย์" },
+      { id: 20, term: "Vulnerable", phonetic: "/ˈvʌl.nər.ə.bəl/", pos: "adj.", level: "B2", type: "word", th: "เปราะบาง อ่อนแอ ถูกทำร้ายได้ง่าย", exEn: "Young birds are vulnerable to predators.", exTh: "ลูกนกอ่อนแอและตกเป็นเหยื่อของผู้ล่าได้ง่าย" },
+      { id: 21, term: "Perspective", phonetic: "/pəˈspek.tɪv/", pos: "n.", level: "B1", type: "word", th: "มุมมอง ทัศนคติ", exEn: "Travel gives you a new perspective on life.", exTh: "การเดินทางให้มุมมองใหม่ๆ เกี่ยวกับชีวิต" },
+      { id: 22, term: "Consequence", phonetic: "/ˈkɒn.sɪ.kwəns/", pos: "n.", level: "B1", type: "word", th: "ผลที่ตามมา ผลลัพธ์", exEn: "You must accept the consequences of your actions.", exTh: "คุณต้องยอมรับผลที่ตามมาจากการกระทำของคุณ" },
+
+      // C1 - C2
+      { id: 23, term: "Ubiquitous", phonetic: "/juːˈbɪk.wɪ.təs/", pos: "adj.", level: "C1", type: "word", th: "ที่มีอยู่ทุกหนทุกแห่ง", exEn: "Smartphones have become ubiquitous in modern society.", exTh: "สมาร์ทโฟนกลายเป็นสิ่งที่มีอยู่ทุกหนทุกแห่งในสังคมยุคใหม่" },
+      { id: 24, term: "Ephemeral", phonetic: "/ɪˈfem.ər.əl/", pos: "adj.", level: "C2", type: "word", th: "ไม่จีรัง ชั่วคราว ประเดี๋ยวประด๋าว", exEn: "Fame in the digital age is often ephemeral.", exTh: "ชื่อเสียงในยุคดิจิทัลมักอยู่ได้เพียงชั่วคราว" },
+      { id: 25, term: "Meticulous", phonetic: "/məˈtɪk.jə.ləs/", pos: "adj.", level: "C1", type: "word", th: "พิถีพิถัน ละเอียดรอบคอบ", exEn: "He is meticulous about keeping accurate records.", exTh: "เขาพิถีพิถันมากในการจดบันทึกข้อมูลให้แม่นยำ" },
+      { id: 26, term: "Serendipity", phonetic: "/ˌser.ənˈdɪp.ə.ti/", pos: "n.", level: "C2", type: "word", th: "ความโชคดีที่พบสิ่งดีๆ โดยบังเอิญ", exEn: "Finding that rare book was pure serendipity.", exTh: "การพบหนังสือหายากเล่มนั้นเป็นความโชคดีโดยบังเอิญ" },
+      { id: 27, term: "Pragmatic", phonetic: "/præɡˈmæt.ɪk/", pos: "adj.", level: "C1", type: "word", th: "เน้นการปฏิบัติจริง มีเหตุผล", exEn: "We need a pragmatic approach to solve this crisis.", exTh: "เราต้องการแนวทางที่เน้นปฏิบัติได้จริงเพื่อแก้วิกฤตนี้" },
+      { id: 28, term: "Quintessential", phonetic: "/ˌkwɪn.tɪˈsen.ʃəl/", pos: "adj.", level: "C2", type: "word", th: "ที่เป็นแก่นแท้ เป็นแบบฉบับสมบูรณ์แบบ", exEn: "Pad Thai is the quintessential Thai street food.", exTh: "ผัดไทยเป็นอาหารริมทางที่เป็นเอกลักษณ์แท้จริงของไทย" },
+      { id: 29, term: "Exacerbate", phonetic: "/ɪɡˈzæs.ə.beɪt/", pos: "v.", level: "C1", type: "word", th: "ทำให้แย่ลง ทำให้รุนแรงขึ้น", exEn: "The new policy only exacerbated the problem.", exTh: "นโยบายใหม่ยิ่งทำให้ปัญหารุนแรงขึ้นกว่าเดิม" },
+      { id: 30, term: "Magnanimous", phonetic: "/mæɡˈnæn.ɪ.məs/", pos: "adj.", level: "C2", type: "word", th: "ใจกว้าง ไม่ถือโทษโกรธเคือง", exEn: "She was magnanimous in victory and praised her rival.", exTh: "เธอใจกว้างในยามชนะและกล่าวชื่นชมคู่แข่งของเธอ" },
+      { id: 31, term: "Clandestine", phonetic: "/klænˈdes.tɪn/", pos: "adj.", level: "C2", type: "word", th: "ลับๆ ล่อๆ ปกปิดซ่อนเร้น", exEn: "They held a clandestine meeting at midnight.", exTh: "พวกเขาจัดการประชุมลับขึ้นในเวลาเที่ยงคืน" },
+      { id: 32, term: "Alleviate", phonetic: "/əˈliː.vi.eɪt/", pos: "v.", level: "C1", type: "word", th: "บรรเทา ทำให้ทุเลาลง", exEn: "This medicine will help alleviate your headache.", exTh: "ยานี้จะช่วยบรรเทาอาการปวดศีรษะของคุณ" },
+      { id: 33, term: "Perseverance", phonetic: "/ˌpɜː.sɪˈvɪə.rəns/", pos: "n.", level: "C1", type: "word", th: "ความพากเพียร ความไม่ย่อท้อ", exEn: "Success requires talent and perseverance.", exTh: "ความสำเร็จต้องอาศัยทั้งพรสวรรค์และความพากเพียร" },
+      { id: 34, term: "Obfuscate", phonetic: "/ˈɒb.fʌs.keɪt/", pos: "v.", level: "C2", type: "word", th: "ทำให้สับสน ทำให้คลุมเครือ", exEn: "Politicians sometimes obfuscate the real issues.", exTh: "นักการเมืองบางครั้งทำให้ประเด็นที่แท้จริงดูคลุมเครือ" },
+
+      // IDIOMS (สำนวน)
+      { id: 35, term: "Break the ice", phonetic: "/breɪk ði aɪs/", pos: "idiom", level: "IDIOM", type: "idiom", th: "ละลายพฤติกรรม เริ่มบทสนทนาให้หายเกร็ง", exEn: "He told a joke to break the ice at the meeting.", exTh: "เขาเล่าเรื่องตลกเพื่อละลายพฤติกรรมในที่ประชุม" },
+      { id: 36, term: "Bite the bullet", phonetic: "/baɪt ðə ˈbʊl.ɪt/", pos: "idiom", level: "IDIOM", type: "idiom", th: "กัดฟันสู้ ยอมเผชิญหน้ากับความยากลำบาก", exEn: "I decided to bite the bullet and start studying.", exTh: "ฉันตัดสินใจกัดฟันสู้และเริ่มอ่านหนังสือ" },
+      { id: 37, term: "Once in a blue moon", phonetic: "/wʌns ɪn ə bluː muːn/", pos: "idiom", level: "IDIOM", type: "idiom", th: "นานๆ ครั้ง แทบจะไม่เกิดขึ้นเลย", exEn: "I only eat fast food once in a blue moon.", exTh: "ฉันกินอาหารฟาสต์ฟู้ดนานๆ ครั้งเท่านั้น" },
+      { id: 38, term: "Hit the nail on the head", phonetic: "/hɪt ðə neɪl ɒn ðə hed/", pos: "idiom", level: "IDIOM", type: "idiom", th: "พูดได้ตรงประเด็นเป๊ะ ถูกต้องที่สุด", exEn: "You hit the nail on the head with that analysis.", exTh: "คุณวิเคราะห์ได้ตรงประเด็นเป๊ะเลย" },
+      { id: 39, term: "A blessing in disguise", phonetic: "/ə ˈbles.ɪŋ ɪn dɪsˈɡaɪz/", pos: "idiom", level: "IDIOM", type: "idiom", th: "เรื่องร้ายที่กลายเป็นดีในภายหลัง", exEn: "Missing that flight was a blessing in disguise.", exTh: "การตกเครื่องบินครั้งนั้นกลายเป็นเรื่องดีในภายหลัง" },
+      { id: 40, term: "Burn the midnight oil", phonetic: "/bɜːn ðə ˈmɪd.naɪt ɔɪl/", pos: "idiom", level: "IDIOM", type: "idiom", th: "อ่านหนังสือหรือทำงานดึกดื่น", exEn: "Students often burn the midnight oil before exams.", exTh: "นักเรียนมักอ่านหนังสือจนดึกดื่นก่อนสอบ" },
+      { id: 41, term: "Piece of cake", phonetic: "/piːs əv keɪk/", pos: "idiom", level: "IDIOM", type: "idiom", th: "เรื่องง่ายนิดเดียว หมูๆ", exEn: "The English test was a piece of cake for her.", exTh: "ข้อสอบภาษาอังกฤษเป็นเรื่องง่ายนิดเดียวสำหรับเธอ" },
+      { id: 42, term: "Under the weather", phonetic: "/ˈʌn.də ðə ˈweð.ər/", pos: "idiom", level: "IDIOM", type: "idiom", th: "รู้สึกไม่ค่อยสบาย ครั่นเนื้อครั่นตัว", exEn: "I'm feeling a bit under the weather today.", exTh: "วันนี้ฉันรู้สึกไม่ค่อยสบายตัวเท่าไหร่" },
+      { id: 43, term: "Spill the beans", phonetic: "/spɪl ðə biːnz/", pos: "idiom", level: "IDIOM", type: "idiom", th: "เผลอหลุดปากบอกความลับ", exEn: "Who spilled the beans about the surprise party?", exTh: "ใครเผลอบอกความลับเรื่องปาร์ตี้เซอร์ไพรส์?" },
+      { id: 44, term: "Cost an arm and a leg", phonetic: "/kɒst ən ɑːm ənd ə leɡ/", pos: "idiom", level: "IDIOM", type: "idiom", th: "ราคาแพงหูฉี่ แพงมหาศาล", exEn: "That luxury watch must have cost an arm and a leg.", exTh: "นาฬิกาหรูเรือนนั้นต้องแพงหูฉี่แน่ๆ" }
+    ];
+
+    // -------------------------------------------------------------------------
+    // 3. STATE MANAGEMENT & LOCAL STORAGE
+    // -------------------------------------------------------------------------
+    const AVATARS = ["🦊", "🐯", "🦁", "🐼", "🐨", "🐸", "🦄", "🐲", "🦅", "🐺", "🦉", "🐙"];
+    const STORAGE_KEY = "vocab_arena_user_v1";
+
+    let appState = {
+      user: null, // { firstName, lastName, nickname, avatar, points, weeklyStartPoints, wins, losses, winStreak, bestStreak }
+      masteredIds: [],
+      weakIds: [],
+      soundEnabled: true
+    };
+
+    // Simulated Peers for Leaderboard & Online Battle
+    const SIMULATED_PEERS = [
+      { nickname: "NongBeam_BKK", avatar: "🦄", basePoints: 1420, weeklyGain: 148, rankTitle: "Polyglot Commander" },
+      { nickname: "SkyWalker99", avatar: "🦅", basePoints: 980, weeklyGain: 132, rankTitle: "Context Tactician" },
+      { nickname: "Tonkla_TU", avatar: "🐯", basePoints: 640, weeklyGain: 119, rankTitle: "Idiom Hunter" },
+      { nickname: "Mintra_CU", avatar: "🦊", basePoints: 1750, weeklyGain: 104, rankTitle: "Grand Orator" },
+      { nickname: "Kenji_TH", avatar: "🐲", basePoints: 320, weeklyGain: 95, rankTitle: "Phrase Apprentice" },
+      { nickname: "Ployly_Eng", avatar: "🐼", basePoints: 1120, weeklyGain: 88, rankTitle: "Eloquent Paladin" },
+      { nickname: "Petch_KMITL", avatar: "🐺", basePoints: 490, weeklyGain: 76, rankTitle: "Syntax Squire" },
+      { nickname: "BamBam_Vocab", avatar: "🐨", basePoints: 85, weeklyGain: 68, rankTitle: "Novice Seedling" },
+      { nickname: "Ohm_Chula", avatar: "🦁", basePoints: 1580, weeklyGain: 61, rankTitle: "C1 Vanguard" },
+      { nickname: "Grace_Inter", avatar: "🦉", basePoints: 760, weeklyGain: 54, rankTitle: "Fluent Ranger" },
+      { nickname: "First_KMUTT", avatar: "🐸", basePoints: 215, weeklyGain: 42, rankTitle: "Letter Scout" }
+    ];
+
+    // -------------------------------------------------------------------------
+    // 4. WEB AUDIO SOUND SYNTHESIZER (NO EXTERNAL AUDIO FILES NEEDED)
+    // -------------------------------------------------------------------------
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+
+    function playSound(type) {
+      if (!appState.soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new AudioCtx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        const now = audioCtx.currentTime;
+        if (type === 'correct') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, now); // C5
+          osc.frequency.setValueAtTime(659.25, now + 0.08); // E5
+          osc.frequency.setValueAtTime(783.99, now + 0.16); // G5
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.start(now);
+          osc.stop(now + 0.35);
+        } else if (type === 'wrong') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.linearRampToValueAtTime(150, now + 0.25);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.start(now);
+          osc.stop(now + 0.28);
+        } else if (type === 'win') {
+          osc.type = 'triangle';
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+            osc.frequency.setValueAtTime(freq, now + i * 0.1);
+          });
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+          osc.start(now);
+          osc.stop(now + 0.6);
+        } else if (type === 'tick') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(880, now);
+          gain.gain.setValueAtTime(0.05, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+          osc.start(now);
+          osc.stop(now + 0.06);
+        }
+      } catch (e) {
+        // Ignore audio errors on restricted browsers
+      }
+    }
+
+    function toggleSound() {
+      appState.soundEnabled = !appState.soundEnabled;
+      document.getElementById('soundIcon').className = appState.soundEnabled
+        ? 'fa-solid fa-volume-high text-sm'
+        : 'fa-solid fa-volume-xmark text-sm text-rose-500';
+      saveState();
+    }
+
+    // Text-to-Speech Pronunciation
+    function speakText(text) {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'en-US';
+        utterance.rate = 0.92;
+        window.speechSynthesis.speak(utterance);
+      } else {
+        showToast("เบราว์เซอร์ของคุณไม่รองรับระบบอ่านออกเสียง", "warning");
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. INITIALIZATION & PROFILE ONBOARDING
+    // -------------------------------------------------------------------------
+    let selectedAvatar = AVATARS[0];
+
+    function initApp() {
+      renderAvatarSelector();
+      loadState();
+
+      if (!appState.user) {
+        openOnboardingModal();
+      } else {
+        closeOnboardingModal();
+        refreshAllUI();
+      }
+
+      switchTab('dashboard');
+      initPracticeMode();
+    }
+
+    function renderAvatarSelector() {
+      const container = document.getElementById('avatarSelector');
+      container.innerHTML = AVATARS.map((av) => `
+        <button type="button" onclick="selectAvatar('${av}')" data-avatar="${av}"
+          class="avatar-opt h-11 rounded-xl border text-2xl flex items-center justify-center transition ${av === selectedAvatar ? 'border-indigo-600 bg-indigo-50 ring-2 ring-indigo-200' : 'border-slate-200 bg-slate-50 hover:bg-slate-100'}">
+          ${av}
+        </button>
+      `).join('');
+    }
+
+    function selectAvatar(av) {
+      selectedAvatar = av;
+      document.querySelectorAll('.avatar-opt').forEach(btn => {
+        if (btn.dataset.avatar === av) {
+          btn.className = "avatar-opt h-11 rounded-xl border text-2xl flex items-center justify-center transition border-indigo-600 bg-indigo-50 ring-2 ring-indigo-200";
+        } else {
+          btn.className = "avatar-opt h-11 rounded-xl border text-2xl flex items-center justify-center transition border-slate-200 bg-slate-50 hover:bg-slate-100";
+        }
+      });
+    }
+
+    function openOnboardingModal() {
+      const modal = document.getElementById('onboardingModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeOnboardingModal() {
+      const modal = document.getElementById('onboardingModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openEditProfile() {
+      if (appState.user) {
+        document.getElementById('inputFirstName').value = appState.user.firstName;
+        document.getElementById('inputLastName').value = appState.user.lastName;
+        document.getElementById('inputNickname').value = appState.user.nickname;
+        selectAvatar(appState.user.avatar);
+      }
+      openOnboardingModal();
+    }
+
+    document.getElementById('onboardingForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const firstName = document.getElementById('inputFirstName').value.trim();
+      const lastName = document.getElementById('inputLastName').value.trim();
+      const nickname = document.getElementById('inputNickname').value.trim();
+
+      if (!firstName || !lastName || !nickname) return;
+
+      if (!appState.user) {
+        appState.user = {
+          firstName,
+          lastName,
+          nickname,
+          avatar: selectedAvatar,
+          points: 1,
+          weeklyStartPoints: 1,
+          wins: 0,
+          losses: 0,
+          winStreak: 0,
+          bestStreak: 0
+        };
+        showToast(`ยินดีต้อนรับคุณ ${nickname}! เริ่มต้นที่ 1 แต้ม (Novice Seedling)`, "success");
+      } else {
+        appState.user.firstName = firstName;
+        appState.user.lastName = lastName;
+        appState.user.nickname = nickname;
+        appState.user.avatar = selectedAvatar;
+        showToast("อัปเดตข้อมูลโปรไฟล์เรียบร้อยแล้ว", "success");
+      }
+
+      saveState();
+      closeOnboardingModal();
+      refreshAllUI();
+    });
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState = { ...appState, ...parsed };
+        }
+      } catch (e) {
+        console.error("Failed to load state", e);
+      }
+    }
+
+    function resetDemoData() {
+      localStorage.removeItem(STORAGE_KEY);
+      location.reload();
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. UI REFRESH & NAVIGATION
+    // -------------------------------------------------------------------------
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        if (btn.dataset.tab === tabName) {
+          btn.className = "tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-indigo-600 shadow-sm transition";
+        } else {
+          btn.className = "tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition";
+        }
+      });
+
+      if (tabName === 'leaderboard') renderLeaderboard();
+      if (tabName === 'dashboard') refreshAllUI();
+    }
+
+    function refreshAllUI() {
+      if (!appState.user) return;
+      const u = appState.user;
+      const rank = getRankDetails(u.points);
+      const weeklyGain = Math.max(0, u.points - u.weeklyStartPoints);
+
+      // Header
+      document.getElementById('navPoints').textContent = u.points.toLocaleString();
+      document.getElementById('navAvatar').textContent = u.avatar;
+      document.getElementById('navNickname').textContent = u.nickname;
+
+      // Dashboard Profile
+      document.getElementById('dashAvatar').textContent = u.avatar;
+      document.getElementById('dashNickname').textContent = u.nickname;
+      document.getElementById('dashFullName').textContent = `${u.firstName} ${u.lastName}`;
+      document.getElementById('dashTierBadge').textContent = `${rank.tier} TIER`;
+      document.getElementById('dashRankLevel').textContent = rank.level;
+      document.getElementById('dashWeeklyGain').textContent = `+${weeklyGain}`;
+      document.getElementById('dashRankTitleEn').textContent = rank.en;
+      document.getElementById('dashRankTitleTh').textContent = rank.th;
+      document.getElementById('dashCurrentPoints').textContent = u.points.toLocaleString();
+
+      // Progress Bar inside current 100-point bracket
+      const bracketProgress = ((u.points - rank.min) / (rank.max - rank.min)) * 100;
+      const clampedPercent = Math.max(3, Math.min(100, bracketProgress));
+      document.getElementById('dashProgressBar').style.width = `${clampedPercent}%`;
+      document.getElementById('dashTierMin').textContent = `${rank.min} pts`;
+      document.getElementById('dashTierMax').textContent = `${rank.max} pts`;
+
+      if (rank.level < 20) {
+        const needed = (rank.max + 1) - u.points;
+        document.getElementById('dashNextRankText').textContent = `อีก ${needed} แต้ม ขึ้นระดับ ${RANKS[rank.level].en}`;
+      } else {
+        document.getElementById('dashNextRankText').textContent = "คุณอยู่จุดสูงสุดของทำเนียบแล้ว!";
+      }
+
+      // Stats
+      document.getElementById('statMastered').textContent = appState.masteredIds.length;
+      document.getElementById('statWins').textContent = u.wins;
+      const totalGames = u.wins + u.losses;
+      const winRate = totalGames > 0 ? Math.round((u.wins / totalGames) * 100) : 0;
+      document.getElementById('statWinRate').textContent = `Win Rate ${winRate}% (${totalGames} เกม)`;
+      document.getElementById('statStreak').textContent = u.bestStreak;
+      document.getElementById('statWeak').textContent = appState.weakIds.length;
+      document.getElementById('weakFilterCount').textContent = appState.weakIds.length;
+
+      // Battle Lobby preview
+      document.getElementById('lobbyPlayerAvatar').textContent = u.avatar;
+      document.getElementById('lobbyPlayerName').textContent = u.nickname;
+      document.getElementById('lobbyPlayerRank').textContent = `${u.points} แต้ม • ${rank.en}`;
+
+      renderRankRoadmap(rank.level);
+      renderLeaderboard();
+    }
+
+    function renderRankRoadmap(currentLevel) {
+      const grid = document.getElementById('rankRoadmapGrid');
+      grid.innerHTML = RANKS.map(r => {
+        const isCurrent = r.level === currentLevel;
+        const isUnlocked = r.level < currentLevel;
+        return `
+          <div class="p-3 rounded-2xl border transition ${isCurrent ? 'border-indigo-600 bg-indigo-50/80 ring-2 ring-indigo-200' : isUnlocked ? 'border-emerald-200 bg-emerald-50/40' : 'border-slate-200 bg-slate-50/60 opacity-75'}">
+            <div class="flex items-center justify-between text-[11px] font-bold mb-1">
+              <span class="${isCurrent ? 'text-indigo-700' : 'text-slate-500'}">Lv.${r.level} • ${r.tier}</span>
+              <span class="font-en text-slate-500">${r.min}–${r.max}</span>
+            </div>
+            <div class="font-en font-bold text-xs text-slate-900 truncate">${r.en}</div>
+            <div class="text-[11px] text-slate-500 truncate">${r.th}</div>
+            ${isCurrent ? '<div class="mt-1.5 inline-block text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-600 text-white">ยศปัจจุบันของคุณ</div>' : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. QUESTION GENERATOR (1 CORRECT + 2 SMART DISTRACTORS)
+    // -------------------------------------------------------------------------
+    function buildQuestionObj(wordObj) {
+      // Pick 2 distractors preferring same type (word vs idiom)
+      let pool = VOCAB_BANK.filter(w => w.id !== wordObj.id && w.type === wordObj.type);
+      if (pool.length < 2) pool = VOCAB_BANK.filter(w => w.id !== wordObj.id);
+
+      const shuffledPool = [...pool].sort(() => 0.5 - Math.random());
+      const distractors = shuffledPool.slice(0, 2).map(w => w.th);
+
+      const choices = [wordObj.th, ...distractors].sort(() => 0.5 - Math.random());
+      return {
+        word: wordObj,
+        choices,
+        correctAnswer: wordObj.th
+      };
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. SOLO PRACTICE MODE
+    // -------------------------------------------------------------------------
+    let practiceFilter = 'ALL';
+    let currentPracticeQ = null;
+    let practiceAnswered = false;
+    let practiceStreak = 0;
+
+    function initPracticeMode() {
+      nextPracticeQuestion();
+    }
+
+    function setPracticeFilter(filter) {
+      practiceFilter = filter;
+      document.querySelectorAll('.filter-chip').forEach(btn => {
+        if (btn.dataset.filter === filter) {
+          btn.className = "filter-chip px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-sm";
+        } else {
+          btn.className = "filter-chip px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200";
+        }
+      });
+      nextPracticeQuestion();
+    }
+
+    function getFilteredVocab() {
+      if (practiceFilter === 'A1-A2') return VOCAB_BANK.filter(w => w.level === 'A1' || w.level === 'A2');
+      if (practiceFilter === 'B1-B2') return VOCAB_BANK.filter(w => w.level === 'B1' || w.level === 'B2');
+      if (practiceFilter === 'C1-C2') return VOCAB_BANK.filter(w => w.level === 'C1' || w.level === 'C2');
+      if (practiceFilter === 'IDIOM') return VOCAB_BANK.filter(w => w.type === 'idiom');
+      if (practiceFilter === 'WEAK') {
+        const weakList = VOCAB_BANK.filter(w => appState.weakIds.includes(w.id));
+        if (weakList.length === 0) {
+          showToast("คุณไม่มีคำศัพท์ที่เคยตอบผิดแล้ว เยี่ยมมาก!", "success");
+          return VOCAB_BANK;
+        }
+        return weakList;
+      }
+      return VOCAB_BANK;
+    }
+
+    function nextPracticeQuestion() {
+      practiceAnswered = false;
+      const pool = getFilteredVocab();
+      const randomWord = pool[Math.floor(Math.random() * pool.length)];
+      currentPracticeQ = buildQuestionObj(randomWord);
+
+      document.getElementById('pracLevelBadge').textContent = randomWord.level;
+      document.getElementById('pracTypeBadge').textContent = randomWord.type === 'idiom' ? 'Idiom (สำนวน)' : `Vocabulary (${randomWord.pos})`;
+      document.getElementById('pracWordEn').textContent = randomWord.term;
+      document.getElementById('pracPhonetic').textContent = `${randomWord.phonetic} • ${randomWord.pos}`;
+      document.getElementById('pracFeedback').classList.add('hidden');
+
+      const choicesDiv = document.getElementById('pracChoices');
+      choicesDiv.innerHTML = currentPracticeQ.choices.map((choice, idx) => `
+        <button onclick="handlePracticeAnswer(this, '${choice.replace(/'/g, "\\'")}')"
+          class="prac-choice-btn btn-game w-full text-left p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/40 font-medium text-slate-800 flex items-center gap-3">
+          <span class="h-8 w-8 rounded-xl bg-slate-100 text-slate-600 font-en font-bold text-sm flex items-center justify-center shrink-0">${idx + 1}</span>
+          <span class="text-sm sm:text-base">${choice}</span>
+        </button>
+      `).join('');
+    }
+
+    function speakCurrentWord(mode) {
+      if (mode === 'practice' && currentPracticeQ) {
+        speakText(currentPracticeQ.word.term);
+      } else if (mode === 'battle' && battleState.questions[battleState.round]) {
+        speakText(battleState.questions[battleState.round].word.term);
+      }
+    }
+
+    function handlePracticeAnswer(btnElement, selectedChoice) {
+      if (practiceAnswered) return;
+      practiceAnswered = true;
+
+      const isCorrect = selectedChoice === currentPracticeQ.correctAnswer;
+      const wordId = currentPracticeQ.word.id;
+
+      document.querySelectorAll('.prac-choice-btn').forEach(btn => {
+        btn.disabled = true;
+        const text = btn.querySelector('span:last-child').textContent;
+        if (text === currentPracticeQ.correctAnswer) {
+          btn.className = "prac-choice-btn w-full text-left p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold flex items-center gap-3";
+        } else if (btn === btnElement && !isCorrect) {
+          btn.className = "prac-choice-btn w-full text-left p-4 rounded-2xl border-2 border-rose-500 bg-rose-50 text-rose-900 font-semibold flex items-center gap-3 animate-shake";
+        } else {
+          btn.className = "prac-choice-btn w-full text-left p-4 rounded-2xl border-2 border-slate-100 bg-slate-50 text-slate-400 flex items-center gap-3";
+        }
+      });
+
+      const banner = document.getElementById('pracFeedbackBanner');
+      const title = document.getElementById('pracFeedbackTitle');
+
+      if (isCorrect) {
+        playSound('correct');
+        practiceStreak++;
+        if (!appState.masteredIds.includes(wordId)) appState.masteredIds.push(wordId);
+        appState.weakIds = appState.weakIds.filter(id => id !== wordId);
+
+        // Award +1 practice point every 2 streak
+        if (practiceStreak % 2 === 0 && appState.user) {
+          appState.user.points = Math.min(2000, appState.user.points + 1);
+          showToast("โบนัสฝึกฝนต่อเนื่อง! +1 แต้มแรงก์", "success");
+        }
+
+        banner.className = "p-4 rounded-2xl mb-4 bg-emerald-50 border border-emerald-200 text-emerald-900";
+        title.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 mr-1.5"></i> ถูกต้อง! (${currentPracticeQ.word.term} = ${currentPracticeQ.correctAnswer})`;
+      } else {
+        playSound('wrong');
+        practiceStreak = 0;
+        if (!appState.weakIds.includes(wordId)) appState.weakIds.push(wordId);
+
+        banner.className = "p-4 rounded-2xl mb-4 bg-rose-50 border border-rose-200 text-rose-900";
+        title.innerHTML = `<i class="fa-solid fa-circle-xmark text-rose-600 mr-1.5"></i> ยังไม่ถูก! คำแปลที่ถูกต้องคือ "${currentPracticeQ.correctAnswer}"`;
+      }
+
+      document.getElementById('pracStreak').textContent = practiceStreak;
+      document.getElementById('pracExampleSentence').textContent = `"${currentPracticeQ.word.exEn}"`;
+      document.getElementById('pracExampleTh').textContent = currentPracticeQ.word.exTh;
+      document.getElementById('pracFeedback').classList.remove('hidden');
+
+      saveState();
+      refreshAllUI();
+    }
+
+    // -------------------------------------------------------------------------
+    // 9. REAL-TIME 1v1 ONLINE BATTLE ENGINE
+    // -------------------------------------------------------------------------
+    let battleState = {
+      active: false,
+      opponent: null,
+      questions: [],
+      round: 0,
+      p1Score: 0,
+      p2Score: 0,
+      timeLeft: 10,
+      timerInterval: null,
+      botTimeout: null,
+      p1Answered: false,
+      p2Answered: false
+    };
+
+    let matchmakingTimeout = null;
+
+    function startMatchmaking() {
+      document.getElementById('battleLobby').classList.add('hidden');
+      document.getElementById('battleResult').classList.add('hidden');
+      document.getElementById('battleArena').classList.add('hidden');
+      document.getElementById('battleSearching').classList.remove('hidden');
+
+      const messages = [
+        "กำลังสแกนหาผู้เล่นออนไลน์ในเซิร์ฟเวอร์...",
+        "พบผู้เล่นที่มีคะแนนแรงก์ใกล้เคียง กำลังเชื่อมต่อห้อง...",
+        "กำลังสุ่มชุดคำศัพท์ A1–C2 และสำนวน 7 ข้อ..."
+      ];
+      let step = 0;
+      document.getElementById('matchmakingStatusText').textContent = messages[0];
+
+      matchmakingTimeout = setInterval(() => {
+        step++;
+        if (step < messages.length) {
+          document.getElementById('matchmakingStatusText').textContent = messages[step];
+        } else {
+          clearInterval(matchmakingTimeout);
+          launchBattleMatch();
+        }
+      }, 750);
+    }
+
+    function cancelMatchmaking() {
+      clearInterval(matchmakingTimeout);
+      document.getElementById('battleSearching').classList.add('hidden');
+      document.getElementById('battleLobby').classList.remove('hidden');
+    }
+
+    function launchBattleMatch() {
+      const userPts = appState.user ? appState.user.points : 1;
+      // Create an online opponent with rank points within ±120 of the user
+      const randomPeer = SIMULATED_PEERS[Math.floor(Math.random() * SIMULATED_PEERS.length)];
+      const offset = Math.floor(Math.random() * 180) - 80;
+      const oppPoints = Math.max(1, Math.min(2000, userPts + offset));
+      const oppRank = getRankDetails(oppPoints);
+
+      // Select 7 unique questions
+      const shuffledVocab = [...VOCAB_BANK].sort(() => 0.5 - Math.random()).slice(0, 7);
+      const questions = shuffledVocab.map(w => buildQuestionObj(w));
+
+      battleState = {
+        active: true,
+        opponent: {
+          nickname: randomPeer.nickname,
+          avatar: randomPeer.avatar,
+          points: oppPoints,
+          rank: oppRank
+        },
+        questions,
+        round: 0,
+        p1Score: 0,
+        p2Score: 0,
+        timeLeft: 10,
+        timerInterval: null,
+        botTimeout: null,
+        p1Answered: false,
+        p2Answered: false
+      };
+
+      const u = appState.user;
+      const p1Rank = getRankDetails(u.points);
+
+      document.getElementById('arenaP1Avatar').textContent = u.avatar;
+      document.getElementById('arenaP1Name').textContent = u.nickname;
+      document.getElementById('arenaP1Rank').textContent = `${p1Rank.en} (${u.points})`;
+      document.getElementById('arenaP1Score').textContent = '0';
+
+      document.getElementById('arenaP2Avatar').textContent = battleState.opponent.avatar;
+      document.getElementById('arenaP2Name').textContent = battleState.opponent.nickname;
+      document.getElementById('arenaP2Rank').textContent = `${oppRank.en} (${oppPoints})`;
+      document.getElementById('arenaP2Score').textContent = '0';
+
+      document.getElementById('battleSearching').classList.add('hidden');
+      document.getElementById('battleArena').classList.remove('hidden');
+
+      startBattleRound();
+    }
+
+    function startBattleRound() {
+      if (battleState.round >= 7) {
+        finishBattleMatch();
+        return;
+      }
+
+      battleState.p1Answered = false;
+      battleState.p2Answered = false;
+      battleState.timeLeft = 10;
+
+      const q = battleState.questions[battleState.round];
+      document.getElementById('arenaRoundNum').textContent = battleState.round + 1;
+      document.getElementById('arenaWordLevel').textContent = q.word.level;
+      document.getElementById('arenaWordEn').textContent = q.word.term;
+      document.getElementById('arenaWordPhonetic').textContent = `${q.word.phonetic} • ${q.word.pos}`;
+      document.getElementById('opponentActionBadge').textContent = `${battleState.opponent.nickname} กำลังคิด...`;
+      document.getElementById('opponentStatusDot').className = "h-2 w-2 rounded-full bg-amber-400 animate-pulse";
+
+      const choicesDiv = document.getElementById('arenaChoices');
+      choicesDiv.innerHTML = q.choices.map((choice, idx) => `
+        <button onclick="submitBattleAnswer(this, '${choice.replace(/'/g, "\\'")}')"
+          class="battle-choice-btn btn-game w-full text-left p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-indigo-500 hover:bg-indigo-50/40 font-medium text-slate-800 flex items-center gap-3">
+          <span class="h-8 w-8 rounded-xl bg-slate-100 text-slate-600 font-en font-bold text-sm flex items-center justify-center shrink-0">${idx + 1}</span>
+          <span class="text-sm sm:text-base">${choice}</span>
+        </button>
+      `).join('');
+
+      updateTimerUI();
+
+      // Simulate opponent's thinking time (1.8s to 5.5s) and accuracy based on opponent rank
+      const oppSkill = Math.min(0.88, 0.52 + (battleState.opponent.points / 4500));
+      const botDelayMs = 1800 + Math.random() * 3500;
+
+      clearTimeout(battleState.botTimeout);
+      battleState.botTimeout = setTimeout(() => {
+        if (!battleState.active || battleState.p2Answered) return;
+        battleState.p2Answered = true;
+        const botCorrect = Math.random() < oppSkill;
+        if (botCorrect) {
+          const speedBonus = Math.max(50, Math.round(battleState.timeLeft * 10));
+          battleState.p2Score += speedBonus;
+          document.getElementById('arenaP2Score').textContent = battleState.p2Score;
+          document.getElementById('opponentActionBadge').innerHTML = `<span class="text-emerald-600 font-semibold">✓ คู่แข่งตอบถูก (+${speedBonus})</span>`;
+          document.getElementById('opponentStatusDot').className = "h-2 w-2 rounded-full bg-emerald-500";
+        } else {
+          document.getElementById('opponentActionBadge').innerHTML = `<span class="text-rose-500 font-semibold">✗ คู่แข่งตอบผิด</span>`;
+          document.getElementById('opponentStatusDot').className = "h-2 w-2 rounded-full bg-rose-500";
+        }
+        checkAdvanceRound();
+      }, botDelayMs);
+
+      clearInterval(battleState.timerInterval);
+      battleState.timerInterval = setInterval(() => {
+        battleState.timeLeft = Math.max(0, +(battleState.timeLeft - 0.1).toFixed(1));
+        updateTimerUI();
+        if (battleState.timeLeft <= 0) {
+          clearInterval(battleState.timerInterval);
+          clearTimeout(battleState.botTimeout);
+          battleState.round++;
+          setTimeout(startBattleRound, 700);
+        }
+      }, 100);
+    }
+
+    function updateTimerUI() {
+      document.getElementById('arenaTimer').textContent = Math.ceil(battleState.timeLeft);
+      document.getElementById('arenaTimerBar').style.width = `${(battleState.timeLeft / 10) * 100}%`;
+    }
+
+    function submitBattleAnswer(btnElement, selectedChoice) {
+      if (battleState.p1Answered) return;
+      battleState.p1Answered = true;
+
+      const q = battleState.questions[battleState.round];
+      const isCorrect = selectedChoice === q.correctAnswer;
+
+      document.querySelectorAll('.battle-choice-btn').forEach(btn => {
+        btn.disabled = true;
+        const text = btn.querySelector('span:last-child').textContent;
+        if (text === q.correctAnswer) {
+          btn.className = "battle-choice-btn w-full text-left p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 font-bold flex items-center gap-3";
+        } else if (btn === btnElement && !isCorrect) {
+          btn.className = "battle-choice-btn w-full text-left p-4 rounded-2xl border-2 border-rose-500 bg-rose-50 text-rose-900 font-bold flex items-center gap-3 animate-shake";
+        } else {
+          btn.className = "battle-choice-btn w-full text-left p-4 rounded-2xl border-2 border-slate-100 bg-slate-50 text-slate-400 flex items-center gap-3";
+        }
+      });
+
+      if (isCorrect) {
+        playSound('correct');
+        const speedBonus = Math.max(55, Math.round(battleState.timeLeft * 10));
+        battleState.p1Score += speedBonus;
+        document.getElementById('arenaP1Score').textContent = battleState.p1Score;
+        if (!appState.masteredIds.includes(q.word.id)) appState.masteredIds.push(q.word.id);
+      } else {
+        playSound('wrong');
+        if (!appState.weakIds.includes(q.word.id)) appState.weakIds.push(q.word.id);
+      }
+
+      checkAdvanceRound();
+    }
+
+    function checkAdvanceRound() {
+      if (battleState.p1Answered && battleState.p2Answered) {
+        clearInterval(battleState.timerInterval);
+        clearTimeout(battleState.botTimeout);
+        setTimeout(() => {
+          battleState.round++;
+          startBattleRound();
+        }, 900);
+      }
+    }
+
+    function finishBattleMatch() {
+      battleState.active = false;
+      clearInterval(battleState.timerInterval);
+      clearTimeout(battleState.botTimeout);
+
+      const u = appState.user;
+      const oldRank = getRankDetails(u.points);
+      const isWin = battleState.p1Score >= battleState.p2Score;
+
+      // Calculate Rank Delta: Win awards +5 to +8 points based on opponent rank difference
+      let delta = 0;
+      if (isWin) {
+        const diff = battleState.opponent.points - u.points;
+        if (diff >= 80) delta = 8;
+        else if (diff >= 20) delta = 7;
+        else if (diff >= -50) delta = 6;
+        else delta = 5;
+
+        u.points = Math.min(2000, u.points + delta);
+        u.wins++;
+        u.winStreak++;
+        u.bestStreak = Math.max(u.bestStreak, u.winStreak);
+        playSound('win');
+        if (typeof confetti === 'function') {
+          confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+        }
+      } else {
+        delta = -5;
+        u.points = Math.max(1, u.points + delta);
+        u.losses++;
+        u.winStreak = 0;
+        playSound('wrong');
+      }
+
+      const newRank = getRankDetails(u.points);
+      const rankedUp = newRank.level > oldRank.level;
+
+      // Populate Result Screen
+      document.getElementById('resultIcon').textContent = isWin ? (rankedUp ? '👑' : '🏆') : '⚔️';
+      document.getElementById('resultTitle').textContent = isWin
+        ? (rankedUp ? `เลื่อนระดับยศใหม่! ${newRank.en}` : 'คุณชนะการประลอง!')
+        : 'พ่ายแพ้ในรอบนี้ ฝึกฝนแล้วลุยใหม่!';
+      document.getElementById('resultSubtitle').textContent = isWin
+        ? `คุณทำคะแนนได้เหนือกว่า ${battleState.opponent.nickname}`
+        : `${battleState.opponent.nickname} ทำคะแนนได้เร็วกว่าในแมตช์นี้`;
+
+      document.getElementById('resP1Avatar').textContent = u.avatar;
+      document.getElementById('resP1Name').textContent = u.nickname;
+      document.getElementById('resP1Score').textContent = battleState.p1Score;
+
+      document.getElementById('resP2Avatar').textContent = battleState.opponent.avatar;
+      document.getElementById('resP2Name').textContent = battleState.opponent.nickname;
+      document.getElementById('resP2Score').textContent = battleState.p2Score;
+
+      const deltaBox = document.getElementById('rankDeltaBox');
+      const deltaText = document.getElementById('rankDeltaText');
+      if (isWin) {
+        deltaBox.className = "p-4 rounded-2xl bg-emerald-50 border border-emerald-200 mb-6";
+        deltaText.className = "font-en text-3xl font-black text-emerald-600 my-1";
+        deltaText.textContent = `+${delta} แต้มแรงก์`;
+      } else {
+        deltaBox.className = "p-4 rounded-2xl bg-rose-50 border border-rose-200 mb-6";
+        deltaText.className = "font-en text-3xl font-black text-rose-600 my-1";
+        deltaText.textContent = `${delta} แต้มแรงก์`;
+      }
+
+      document.getElementById('rankNewStatusText').textContent = `คะแนนรวมปัจจุบัน: ${u.points.toLocaleString()} แต้ม • ${newRank.en} (${newRank.th})`;
+
+      document.getElementById('battleArena').classList.add('hidden');
+      document.getElementById('battleResult').classList.remove('hidden');
+
+      saveState();
+      refreshAllUI();
+    }
+
+    // -------------------------------------------------------------------------
+    // 10. WEEKLY DEVELOPMENT LEADERBOARD
+    // -------------------------------------------------------------------------
+    function renderLeaderboard() {
+      if (!appState.user) return;
+      const u = appState.user;
+      const userWeeklyGain = Math.max(0, u.points - u.weeklyStartPoints);
+      const userRank = getRankDetails(u.points);
+
+      const entries = [
+        ...SIMULATED_PEERS.map(p => ({
+          nickname: p.nickname,
+          avatar: p.avatar,
+          points: p.basePoints,
+          weeklyGain: p.weeklyGain,
+          rankTitle: p.rankTitle,
+          isUser: false
+        })),
+        {
+          nickname: `${u.nickname} (คุณ)`,
+          avatar: u.avatar,
+          points: u.points,
+          weeklyGain: userWeeklyGain,
+          rankTitle: userRank.en,
+          isUser: true
+        }
+      ];
+
+      // Sort descending by weeklyGain (net improvement this week)
+      entries.sort((a, b) => b.weeklyGain - a.weeklyGain || b.points - a.points);
+
+      const userPosition = entries.findIndex(e => e.isUser) + 1;
+      document.getElementById('lbMyWeeklyGain').textContent = `+${userWeeklyGain} แต้ม`;
+      document.getElementById('lbMyRankPos').textContent = `อันดับที่ #${userPosition} จาก ${entries.length} ผู้เล่นยอดเยี่ยม`;
+
+      const listContainer = document.getElementById('leaderboardList');
+      listContainer.innerHTML = entries.map((item, index) => {
+        const pos = index + 1;
+        let medal = `<span class="font-en font-bold text-sm text-slate-400 w-6 text-center">#${pos}</span>`;
+        if (pos === 1) medal = `<span class="text-xl w-6 text-center">🥇</span>`;
+        if (pos === 2) medal = `<span class="text-xl w-6 text-center">🥈</span>`;
+        if (pos === 3) medal = `<span class="text-xl w-6 text-center">🥉</span>`;
+
+        return `
+          <div class="flex items-center justify-between p-4 transition ${item.isUser ? 'bg-indigo-50/90 border-l-4 border-indigo-600' : 'hover:bg-slate-50'}">
+            <div class="flex items-center gap-3 sm:gap-4 min-w-0">
+              ${medal}
+              <div class="h-10 w-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-2xl shrink-0 shadow-xs">
+                ${item.avatar}
+              </div>
+              <div class="min-w-0">
+                <div class="font-bold text-sm text-slate-900 truncate flex items-center gap-1.5">
+                  <span>${item.nickname}</span>
+                  ${pos <= 3 ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold">Rising Star</span>' : ''}
+                </div>
+                <div class="text-xs text-slate-500 truncate">${item.rankTitle} • รวม ${item.points.toLocaleString()} แต้ม</div>
+              </div>
+            </div>
+
+            <div class="text-right shrink-0 ml-2">
+              <div class="font-en font-extrabold text-sm sm:text-base text-emerald-600">+${item.weeklyGain} แต้ม</div>
+              <div class="text-[10px] text-slate-400">พัฒนาการสัปดาห์นี้</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // -------------------------------------------------------------------------
+    // 11. TOAST HELPER
+    // -------------------------------------------------------------------------
+    function showToast(message, type = "info") {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const colors = type === 'success'
+        ? 'bg-emerald-600 text-white'
+        : type === 'warning'
+        ? 'bg-amber-500 text-white'
+        : 'bg-slate-800 text-white';
+
+      toast.className = `${colors} px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2 transform transition-all duration-300 translate-y-0 opacity-100`;
+      toast.innerHTML = `<i class="fa-solid fa-sparkles"></i><span>${message}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', '-translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    // Boot Application
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
